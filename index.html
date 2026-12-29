@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inleiding tot Geo-ICT — Oefeningen CSV &amp; Pandas</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --border: #d0d7de;
+      --text: #1f2328;
+      --muted: #656d76;
+      --accent: #0969da;
+      --accent-soft: #ddf4ff;
+      --green: #1a7f37;
+      --green-soft: #dafbe1;
+      --code-bg: #f6f8fa;
+      --radius: 10px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d1117;
+        --surface: #161b22;
+        --border: #30363d;
+        --text: #e6edf3;
+        --muted: #8b949e;
+        --accent: #58a6ff;
+        --accent-soft: rgba(56, 139, 253, 0.15);
+        --green: #3fb950;
+        --green-soft: rgba(46, 160, 67, 0.15);
+        --code-bg: #0d1117;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem 2rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .badge.green {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    h1 {
+      margin: 0 0 0.5rem;
+      font-size: 1.85rem;
+      line-height: 1.25;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 0.6rem 1.1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem 1.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .card h2 {
+      margin: 0 0 0.5rem;
+      font-size: 1.35rem;
+    }
+
+    .card p.subtitle {
+      margin: 0 0 1.25rem;
+      color: var(--muted);
+    }
+
+    .downloads {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .btn-download {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 0.55rem 0.95rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    .btn-download:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-download.primary {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+    }
+
+    .btn-download.primary:hover {
+      opacity: 0.92;
+      color: #fff;
+    }
+
+    .task {
+      border-top: 1px solid var(--border);
+      padding: 1.1rem 0;
+    }
+
+    .task:first-of-type {
+      border-top: none;
+      padding-top: 0.25rem;
+    }
+
+    .task-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.4rem;
+    }
+
+    .task-title {
+      font-weight: 700;
+      font-size: 1.02rem;
+    }
+
+    .task-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .task-check input {
+      accent-color: var(--green);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 0.12em 0.35em;
+    }
+
+    pre {
+      margin: 0.65rem 0 0;
+      padding: 0.85rem 1rem;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.84rem;
+      line-height: 1.5;
+    }
+
+    details {
+      margin-top: 0.55rem;
+    }
+
+    summary {
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--accent);
+      user-select: none;
+    }
+
+    .progress-wrap {
+      margin-top: 1rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .progress-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+      margin-top: 0.35rem;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--green);
+      transition: width 0.25s ease;
+    }
+
+    .hidden { display: none; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.5rem;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.5rem 0.65rem;
+      border: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--code-bg);
+      font-weight: 600;
+    }
+
+    footer {
+      margin-top: 2rem;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge-row">
+        <span class="badge">Inleiding tot Geo-ICT</span>
+        <span class="badge">LAM2 · Semester 3</span>
+        <span class="badge green">Python · CSV · Pandas · Matplotlib</span>
+      </div>
+      <h1>Oefeningen: CSV-verwerking &amp; Pandas</h1>
+      <p>Twee examengerichte oefeningen met bijhorende CSV-datasets en de exacte verwachte outputs per functie. Vink je voortgang af terwijl je werkt.</p>
+      <div class="progress-wrap">
+        <span id="progress-label">Voortgang: 0 / 16 functies afgewerkt</span>
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      </div>
+    </header>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" onclick="showTab('oef1', this)">Oefening 1 · CSV (zonder pandas)</button>
+      <button class="tab-btn" onclick="showTab('oef2', this)">Oefening 2 · Pandas &amp; Grafieken</button>
+      <button class="tab-btn" onclick="showTab('setup', this)">CSV-structuur &amp; Tips</button>
+    </div>
+
+    <!-- OEFENING 1 -->
+    <section id="oef1" class="card">
+      <h2>Oefening 1: CSV inlezen &amp; bewerkingen (zonder pandas)</h2>
+      <p class="subtitle">Werk met standaard Python-functies (<code>open()</code>, lussen, lists, dicts, <code>math</code>) op 20 topografische veldmetingen in Gent (Lambert 72).</p>
+
+      <div class="downloads">
+        <a class="btn-download primary" href="oefening_1_csv_bewerkingen.py" download>⬇ Download oefening_1_csv_bewerkingen.py</a>
+        <a class="btn-download" href="veldmetingen_gent.csv" download>⬇ Download veldmetingen_gent.csv</a>
+      </div>
+
+      <div class="task">
+        <div class="task-head">
+          <div class="task-title">1. <code>lees_metingen(bestandsnaam)</code></div>
+          <label class="task-check"><input type="checkbox" data-task="o1-1"> Klaar</label>
+        </div>
+        <p>Lees het CSV-bestand in (zonder pandas) en geef een lijst van dictionaries terug met numerieke velden (<code>x_lambert</code>, <code>y_lambert</code>, <code>hoogte_m</code>, <code>nauwkeurigheid_cm</code>) als <code>float</code>.</p>
+        <details>
+          <summary>Toon verwachte output</summary>
+          <pre>Lengte van de lijst: 20
+Eerste element:
+{'punt_id': 'P001', 'categorie': 'Straatlantaarn', 'zone': 'Centrum',
+ 'x_lambert': 104820.5, 'y_lambert': 193410.25, 'hoogte_m': 10.45,
+ 'nauwkeurigheid_cm': 2.1}</pre>
+        </details>
+      </div>
+
+      <div class="task">
+        <div class="task-head">
+          <div class="task-title">2. <code>filter_op_nauwkeurigheid(metingen, max_nauwkeurigheid_cm)</code></div>
+          <label class="task-check"><input type="checkbox" data-task="o1-2"> Klaar</label>
+        </div>
+        <p>Geef een nieuwe lijst terug met enkel de metingen waarvan <code>nauwkeurigheid_cm &lt;= max_nauwkeurigheid_cm</code>.</p>
+        <details>
+          <summary>Toon verwachte output (max = 3.0)</summary>
+          <pre>Lengte: 12
+ID's: ['P001', 'P003', 'P005', 'P006', 'P008', 'P009',
+       'P011', 'P013', 'P014', 'P016', 'P017', 'P019']</pre>
+        </details>
+      </div>
+
+      <div class="task">
+        <div class="task-head">
+          <div class="task-title">3. <code>tel_per_categorie(metingen)</code></div>
+          <label class="task-check"><input type="checkbox" data-task="o1-3"> Klaar</label>
+        </div>
+        <p>Maak een frequentietabel (dictionary) met per <code>categorie</code> het aantal metingen.</p>
+        <details>
+          <summary>Toon verwachte output</summary>
+          <pre>Alle metingen (20):
+{'Straatlantaarn': 4, 'Boom': 5, 'Putdeksel': 4, 'Bank': 3, 'Meetpunt': 4}
+
+Gefilterde metingen (&lt;= 3.0 cm, 12):
+{'Straatlantaarn': 4, 'Putdeksel': 4, 'Meetpunt': 4}</pre>
+        </details>
+      </div>
+
+      <div class="task">
+        <div class="task-head">
+          <div class="task-title">4. <code>gemiddelde_hoogte_per_zone(metingen)</code></div>
+          <label class="task-check"><input type="checkbox" data-task="o1-4"> Klaar</label>
+        </div>
+        <p>Bereken per <code>zone</code> de gemiddelde <code>hoogte_m</code>, afgerond op 2 decimalen.</p>
+        <details>
+          <summary>Toon verwachte output</summary>
+          <pre>{'Centrum': 10.4, 'Zuid': 11.23, 'Noord': 9.87, 'Oost': 12.2}</pre>
+        </details>
+      </div>
+
+      <div class="task">
+        <div class="task-head">
+          <div class="task-title">5. <code>bereken_zwaartepunt(metingen)</code></div>
+          <label class="task-check"><input type="checkbox" data-task="o1-5"> Klaar</label>
+        </div>
+        <p>Bereken de gemiddelde <code>(x_lambert, y_lambert)</code>-coördinaat als tuple, afgerond op 2 decimalen. Geef <code>(0.0, 0.0)</code> terug bij een lege lijst.</p>
+        <details>
+          <summary>Toon verwachte output</summary>
+          <pre>Alle metingen (20): (104939.08, 193411.04)
+Lege lijst []: (0.0, 0.0)</pre>
+        </details>
+      </div>
+
+      <div class="task">
+        <div class="task-head">
+          <div class="task-title">6. <code>bereken_afstand_tot_punt(meting, ref_x, ref_y)</code></div>
+          <label class="task-check"><input type="checkbox" data-task="o1-6"> Klaar</label>
+        </div>
+        <p>Bereken de Euclidische afstand in meter tot <code>(ref_x, ref_y)</code>, afgerond op 2 decimalen.</p>
+        <details>
+          <summary>Toon verwachte output (ref = 104900.0, 193400.0)</summary>
+          <pre>P001: 80.16
+P020: 276.53</pre>
+        </details>
+      </div>
+
+      <div class="task">
+        <div class="task-head">
+          <div class="task-title">7. <code>schrijf_gefilterd_csv(metingen, ref_x, ref_y, uitvoerbestand)</code></div>
+          <label class="task-check"><input type="checkbox" data-task="o1-7"> Klaar</label>
+        </div>
+        <p>Schrijf de metingen naar een nieuw CSV-bestand (UTF-8, komma-gescheiden) met extra kolom <code>afstand_tot_ref_m</code>. Geef het aantal weggeschreven datarijen terug.</p>
+        <details>
+          <summary>Toon verwachte output</summary>
+          <pre>Returnwaarde: 12
+Header: punt_id,categorie,zone,x_lambert,y_lambert,hoogte_m,nauwkeurigheid_cm,afstand_tot_ref_m
+Eerste datarij: P001,Straatlantaarn,Centrum,104820.5,193410.25,10.45,2.1,80.16</pre>
+        </details>
+      </div>
+    </section>
+
+    <!-- OEFENING 2 -->
+    <section id="oef2" class="card hidden">
+      <h2>Oefening 2: Pandas &amp; grafieken plotten</h2>
+      <p class="subtitle">Analyseer weerdata van 6 Vlaamse meetstations (38 rijen incl. 2 dubbele) met <code>pandas</code> en sla 3 grafieken op als PNG met <code>matplotlib</code> (en/of <code>seaborn</code>).</p>
+
+      <div class="downloads">
+        <a class="btn-download primary" href="oefening_2_pandas_grafieken.py" download>⬇ Download oefening_2_pandas_grafieken.py</a>
+        <a class="btn-download" href="weerstations_vlaanderen.csv" download>⬇ Download weerstations_vlaanderen.csv</a>
+      </div>
+
+      <div class="task">
+        <div class="task-head">
+          <div class="task-title">1. <code>lees_data(bestandsnaam)</code></div>
+          <label class="task-check"><input type="checkbox" data-task="o2-1"> Klaar</label>
+        </div>
+        <p>Lees het CSV-bestand in met <code>pd.read_csv()</code> en geef het DataFrame terug.</p>
+        <details>
+          <summary>Toon verwachte output</summary>
+          <pre>Vorm (shape): (38, 9)
+Kolommen: ['station_id', 'stad', 'regio', 'datum', 'temperatuur_c',
+           'neerslag_mm', 'wind_kmh', 'luchtvochtigheid', 'weersomstandigheid']</pre>
+        </details>
+      </div>
+
+      <div class="task">
+        <div class="task-head">
+          <div class="task-title">2. <code>verwijder_duplicaten(df)</code></div>
+          <label class="task-check"><input type="checkbox" data-task="o2-2"> Klaar</label>
+        </div>
+        <p>Verwijder exacte dubbele rijen uit het DataFrame met <code>drop_duplicates()</code>.</p>
+        <details>
+          <summary>Toon verwachte output</summary>
+          <pre>Vorm vóór opschonen: (38, 9)
+Vorm ná opschonen:   (36, 9)  (2 dubbele rijen verwijderd)</pre>
+        </details>
+      </div>
+
+      <div class="task">
+        <div class="task-head">
+          <div class="task-title">3. <code>voeg_kolommen_toe(df)</code></div>
+          <label class="task-check"><input type="checkbox" data-task="o2-3"> Klaar</label>
+        </div>
+        <p>Voeg <code>temperatuur_f</code> (<code>(9/5) * temperatuur_c + 32</code>, afgerond op 2 decimalen) en <code>is_natte_dag</code> (<code>neerslag_mm &gt;= 5.0</code>) toe.</p>
+        <details>
+          <summary>Toon verwachte output</summary>
+          <pre>Vorm (shape): (36, 11)
+Rij 0 (Gent, 14.2°C, 0.0 mm):  temperatuur_f = 57.56, is_natte_dag = False
+Rij 1 (Gent, 12.8°C, 6.4 mm):  temperatuur_f = 55.04, is_natte_dag = True
+Totaal aantal natte dagen (True): 12</pre>
+        </details>
+      </div>
+
+      <div class="task">
+        <div class="task-head">
+          <div class="task-title">4. <code>temperatuur_statistieken(df)</code></div>
+          <label class="task-check"><input type="checkbox" data-task="o2-4"> Klaar</label>
+        </div>
+        <p>Geef een dictionary terug met <code>'min'</code>, <code>'max'</code>, <code>'gemiddelde'</code> en <code>'std'</code> voor <code>temperatuur_c</code> (afgerond op 2 decimalen).</p>
+        <details>
+          <summary>Toon verwachte output</summary>
+          <pre>{'min': 10.8, 'max': 17.5, 'gemiddelde': 13.73, 'std': 1.66}</pre>
+        </details>
+      </div>
+
+      <div class="task">
+        <div class="task-head">
+          <div class="task-title">5. <code>gemiddelde_per_weersomstandigheid(df)</code></div>
+          <label class="task-check"><input type="checkbox" data-task="o2-5"> Klaar</label>
+        </div>
+        <p>Groepeer op <code>weersomstandigheid</code> en bereken het gemiddelde van <code>temperatuur_c</code>, <code>neerslag_mm</code> en <code>wind_kmh</code> (afgerond op 2 decimalen).</p>
+        <details>
+          <summary>Toon verwachte output</summary>
+          <pre>                    temperatuur_c  neerslag_mm  wind_kmh
+weersomstandigheid
+Bewolkt                     13.55         1.99     16.91
+Regen                       12.29         7.47     27.26
+Storm                       10.95        14.70     40.00
+Zonnig                      15.58         0.00     11.01</pre>
+        </details>
+      </div>
+
+      <div class="task">
+        <div class="task-head">
+          <div class="task-title">6. <code>filter_regen_en_wind(df, min_neerslag=5.0, min_wind=20.0)</code></div>
+          <label class="task-check"><input type="checkbox" data-task="o2-6"> Klaar</label>
+        </div>
+        <p>Filter op <code>neerslag_mm &gt;= min_neerslag</code> én <code>wind_kmh &gt;= min_wind</code>, en sorteer dalend op <code>neerslag_mm</code>.</p>
+        <details>
+          <summary>Toon verwachte output</summary>
+          <pre>Aantal rijen: 12
+Eerste rij:  WS-003 | Brugge   | 2026-10-03 | neerslag_mm = 15.6 | wind_kmh = 42.0
+Tweede rij:  WS-006 | Kortrijk | 2026-10-03 | neerslag_mm = 13.8 | wind_kmh = 38.0
+Laatste rij: WS-003 | Brugge   | 2026-10-04 | neerslag_mm = 5.2  | wind_kmh = 27.5</pre>
+        </details>
+      </div>
+
+      <div class="task">
+        <div class="task-head">
+          <div class="task-title">7. <code>plot_gemiddelde_temp_per_stad(df)</code></div>
+          <label class="task-check"><input type="checkbox" data-task="o2-7"> Klaar</label>
+        </div>
+        <p>Maak een staafdiagram (bar plot) van de gemiddelde temperatuur per stad, van warmst naar koudst, en sla op als <code>grafiek_temp_per_stad.png</code>.</p>
+        <details>
+          <summary>Toon verwachte output</summary>
+          <pre>6 staven in volgorde:
+Hasselt (15.12), Leuven (14.63), Antwerpen (14.03),
+Gent (13.32), Kortrijk (12.90), Brugge (12.38)</pre>
+        </details>
+      </div>
+
+      <div class="task">
+        <div class="task-head">
+          <div class="task-title">8. <code>plot_temp_vs_luchtvochtigheid(df)</code></div>
+          <label class="task-check"><input type="checkbox" data-task="o2-8"> Klaar</label>
+        </div>
+        <p>Maak een scatterplot van <code>temperatuur_c</code> (x-as) versus <code>luchtvochtigheid</code> (y-as), optioneel ingekleurd per <code>regio</code>. Sla op als <code>grafiek_temp_vs_vochtigheid.png</code>.</p>
+        <details>
+          <summary>Toon verwachte output</summary>
+          <pre>36 punten met een duidelijke negatieve correlatie
+(hoe hoger de temperatuur, hoe lager de luchtvochtigheid).</pre>
+        </details>
+      </div>
+
+      <div class="task">
+        <div class="task-head">
+          <div class="task-title">9. <code>plot_temperatuur_per_weer(df)</code></div>
+          <label class="task-check"><input type="checkbox" data-task="o2-9"> Klaar</label>
+        </div>
+        <p>Maak een boxplot van <code>temperatuur_c</code> per <code>weersomstandigheid</code> en sla op als <code>grafiek_boxplot_weer.png</code>.</p>
+        <details>
+          <summary>Toon verwachte output</summary>
+          <pre>4 boxplots: Bewolkt (n=12), Regen (n=10), Storm (n=2), Zonnig (n=12).
+'Zonnig' ligt het hoogst (gem. 15.58°C), 'Storm' het laagst (gem. 10.95°C).</pre>
+        </details>
+      </div>
+    </section>
+
+    <!-- SETUP & INFO -->
+    <section id="setup" class="card hidden">
+      <h2>Dataset-structuur &amp; tips voor het examen</h2>
+      <p class="subtitle">Zorg dat de <code>.py</code>- en <code>.csv</code>-bestanden altijd in dezelfde map staan wanneer je het script uitvoert.</p>
+
+      <h3>Kolommen <code>veldmetingen_gent.csv</code></h3>
+      <table>
+        <thead>
+          <tr><th>Kolom</th><th>Type</th><th>Voorbeeld</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>punt_id</code></td><td>str</td><td><code>P001</code></td></tr>
+          <tr><td><code>categorie</code></td><td>str</td><td><code>Straatlantaarn</code></td></tr>
+          <tr><td><code>zone</code></td><td>str</td><td><code>Centrum</code></td></tr>
+          <tr><td><code>x_lambert</code></td><td>float</td><td><code>104820.50</code></td></tr>
+          <tr><td><code>y_lambert</code></td><td>float</td><td><code>193410.25</code></td></tr>
+          <tr><td><code>hoogte_m</code></td><td>float</td><td><code>10.45</code></td></tr>
+          <tr><td><code>nauwkeurigheid_cm</code></td><td>float</td><td><code>2.1</code></td></tr>
+        </tbody>
+      </table>
+
+      <h3 style="margin-top:1.4rem;">Kolommen <code>weerstations_vlaanderen.csv</code></h3>
+      <table>
+        <thead>
+          <tr><th>Kolom</th><th>Type</th><th>Voorbeeld</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>station_id</code></td><td>str</td><td><code>WS-001</code></td></tr>
+          <tr><td><code>stad</code></td><td>str</td><td><code>Gent</code></td></tr>
+          <tr><td><code>regio</code></td><td>str</td><td><code>Oost-Vlaanderen</code></td></tr>
+          <tr><td><code>datum</code></td><td>str</td><td><code>2026-10-01</code></td></tr>
+          <tr><td><code>temperatuur_c</code></td><td>float</td><td><code>14.2</code></td></tr>
+          <tr><td><code>neerslag_mm</code></td><td>float</td><td><code>0.0</code></td></tr>
+          <tr><td><code>wind_kmh</code></td><td>float</td><td><code>12.5</code></td></tr>
+          <tr><td><code>luchtvochtigheid</code></td><td>int</td><td><code>68</code></td></tr>
+          <tr><td><code>weersomstandigheid</code></td><td>str</td><td><code>Zonnig</code></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer>
+      Gemaakt voor Inleiding tot Geo-ICT · Voortgang wordt lokaal opgeslagen in je browser.
+    </footer>
+  </div>
+
+  <script>
+    function showTab(id, btn) {
+      document.querySelectorAll("section.card").forEach(sec => sec.classList.add("hidden"));
+      document.getElementById(id).classList.remove("hidden");
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    const STORAGE_KEY = "geo-ict-oefeningen-progress";
+    const checkboxes = document.querySelectorAll("input[data-task]");
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+
+    function updateProgress() {
+      let done = 0;
+      checkboxes.forEach(cb => { if (cb.checked) done++; });
+      const total = checkboxes.length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById("progress-label").textContent = `Voortgang: ${done} / ${total} functies afgewerkt (${pct}%)`;
+      document.getElementById("progress-fill").style.width = `${pct}%`;
+    }
+
+    checkboxes.forEach(cb => {
+      const key = cb.dataset.task;
+      if (saved[key]) cb.checked = true;
+      cb.addEventListener("change", () => {
+        saved[key] = cb.checked;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+        updateProgress();
+      });
+    });
+
+    updateProgress();
+  </script>
+</body>
+</html>
